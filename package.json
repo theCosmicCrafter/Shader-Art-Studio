@@ -1,0 +1,21 @@
+{
+  "name": "shader-art-studio",
+  "version": "1.0.0",
+  "description": "Shader Art Studio — Gallery & GLSL Live Studio",
+  "private": true,
+  "scripts": {
+    "prepare-dist": "node prepare-dist.js",
+    "dev": "node prepare-dist.js && tauri dev",
+    "build": "node prepare-dist.js && tauri build",
+    "tauri": "tauri"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2.0.0"
+  },
+  "dependencies": {
+    "@tauri-apps/api": "^2.0.0",
+    "@tauri-apps/plugin-dialog": "^2.0.0",
+    "@tauri-apps/plugin-fs": "^2.0.0",
+    "@tauri-apps/plugin-shell": "^2.0.0"
+  }
+}

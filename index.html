@@ -1,0 +1,1559 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>🌌 Shader Art Studio & DevVault — Interactive GLSL Workspace</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-dark: #07090e;
+      --bg-surface: #0c1220;
+      --bg-card: rgba(15, 23, 42, 0.75);
+      --card-border: rgba(56, 189, 248, 0.16);
+      --accent-cyan: #38bdf8;
+      --accent-teal: #2dd4bf;
+      --accent-purple: #c084fc;
+      --accent-amber: #fbbf24;
+      --accent-rose: #fb7185;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --text-sub: #64748b;
+      --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      background-color: var(--bg-dark);
+      background-image: 
+        radial-gradient(at 0% 0%, rgba(56, 189, 248, 0.08) 0px, transparent 50%),
+        radial-gradient(at 100% 100%, rgba(192, 132, 252, 0.08) 0px, transparent 50%),
+        radial-gradient(at 50% 50%, rgba(45, 212, 191, 0.04) 0px, transparent 60%);
+      color: var(--text-main);
+      font-family: var(--font-sans);
+      min-height: 100vh;
+      padding: 32px 24px;
+      overflow-x: hidden;
+    }
+
+    .container {
+      max-width: 1440px;
+      margin: 0 auto;
+    }
+
+    /* Top Studio Header */
+    .studio-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      padding-bottom: 24px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      margin-bottom: 32px;
+      flex-wrap: wrap;
+      gap: 20px;
+    }
+
+    .header-title-wrap h1 {
+      font-size: 34px;
+      font-weight: 800;
+      letter-spacing: -0.8px;
+      background: linear-gradient(135deg, #38bdf8 0%, #2dd4bf 40%, #c084fc 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .header-badge {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      padding: 3px 10px;
+      border-radius: 20px;
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      color: #38bdf8;
+      -webkit-text-fill-color: initial;
+    }
+
+    .header-title-wrap p {
+      color: var(--text-muted);
+      font-size: 14px;
+      max-width: 680px;
+      line-height: 1.5;
+    }
+
+    .featured-banner {
+      background: linear-gradient(135deg, rgba(6, 182, 212, 0.15) 0%, rgba(14, 165, 233, 0.1) 100%);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      padding: 14px 20px;
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4), 0 0 20px rgba(56, 189, 248, 0.1);
+    }
+
+    .banner-text h4 {
+      font-size: 11px;
+      color: var(--accent-teal);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 2px;
+    }
+
+    .banner-text h3 {
+      font-size: 15px;
+      font-weight: 700;
+      color: #ffffff;
+    }
+
+    .launch-btn {
+      background: linear-gradient(135deg, #0284c7 0%, #06b6d4 100%);
+      color: #ffffff;
+      text-decoration: none;
+      padding: 9px 18px;
+      border-radius: 9px;
+      font-size: 12px;
+      font-weight: 700;
+      box-shadow: 0 4px 14px rgba(6, 182, 212, 0.4);
+      transition: all 0.25s;
+      white-space: nowrap;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border: none;
+    }
+
+    .launch-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(6, 182, 212, 0.6);
+    }
+
+    /* DevVault Toolbar & Control Bar */
+    .studio-toolbar {
+      background: rgba(12, 18, 32, 0.85);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid rgba(56, 189, 248, 0.18);
+      border-radius: 16px;
+      padding: 14px 18px;
+      margin-bottom: 28px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+    }
+
+    .toolbar-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex: 1;
+      min-width: 280px;
+    }
+
+    .search-box {
+      position: relative;
+      flex: 1;
+      max-width: 400px;
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-sub);
+      font-size: 14px;
+      pointer-events: none;
+    }
+
+    .search-input {
+      width: 100%;
+      background: rgba(0, 0, 0, 0.45);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 10px;
+      padding: 9px 14px 9px 38px;
+      color: #fff;
+      font-family: var(--font-sans);
+      font-size: 13px;
+      transition: all 0.2s;
+    }
+
+    .search-input:focus {
+      outline: none;
+      border-color: var(--accent-cyan);
+      box-shadow: 0 0 15px rgba(56, 189, 248, 0.25);
+    }
+
+    .search-shortcut {
+      position: absolute;
+      right: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 10px;
+      color: var(--text-sub);
+      background: rgba(255,255,255,0.06);
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-family: var(--font-mono);
+      pointer-events: none;
+    }
+
+    /* Category Filter Pills */
+    .filter-pills {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+    }
+
+    .pill-btn {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      color: var(--text-muted);
+      padding: 6px 14px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+      white-space: nowrap;
+    }
+
+    .pill-btn:hover {
+      background: rgba(56, 189, 248, 0.15);
+      color: #ffffff;
+      border-color: rgba(56, 189, 248, 0.3);
+    }
+
+    .pill-btn.active {
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.25) 0%, rgba(45, 212, 191, 0.25) 100%);
+      border-color: var(--accent-cyan);
+      color: var(--accent-cyan);
+      box-shadow: 0 0 12px rgba(56, 189, 248, 0.2);
+    }
+
+    .toolbar-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .tool-btn {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      color: var(--text-main);
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.2s;
+    }
+
+    .tool-btn:hover {
+      background: rgba(56, 189, 248, 0.2);
+      border-color: var(--accent-cyan);
+      color: #fff;
+    }
+
+    .tool-btn.primary {
+      background: linear-gradient(135deg, #0284c7 0%, #2563eb 100%);
+      border-color: transparent;
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
+    }
+
+    .tool-btn.primary:hover {
+      box-shadow: 0 6px 18px rgba(37, 99, 235, 0.5);
+      transform: translateY(-1px);
+    }
+
+    .view-toggle {
+      display: flex;
+      background: rgba(0,0,0,0.4);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 8px;
+      padding: 3px;
+    }
+
+    .view-btn {
+      background: none;
+      border: none;
+      color: var(--text-sub);
+      padding: 5px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 13px;
+      transition: all 0.2s;
+    }
+
+    .view-btn.active {
+      background: rgba(56, 189, 248, 0.25);
+      color: var(--accent-cyan);
+    }
+
+    /* Stats bar */
+    .stats-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+      font-size: 12px;
+      color: var(--text-sub);
+    }
+
+    .stats-count strong {
+      color: var(--accent-cyan);
+    }
+
+    /* Projects Grid & List */
+    .projects-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(380px, 1fr));
+      gap: 24px;
+    }
+
+    .projects-grid.list-mode {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .project-card {
+      background: var(--bg-card);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--card-border);
+      border-radius: 18px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+      position: relative;
+    }
+
+    .project-card:hover {
+      transform: translateY(-5px);
+      border-color: rgba(56, 189, 248, 0.4);
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5), 0 0 25px rgba(56, 189, 248, 0.15);
+    }
+
+    .project-card.featured {
+      border-color: rgba(45, 212, 191, 0.5);
+      background: linear-gradient(180deg, rgba(15, 23, 42, 0.9) 0%, rgba(6, 78, 59, 0.25) 100%);
+    }
+
+    .card-thumbnail {
+      height: 190px;
+      position: relative;
+      background: #060911;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .thumb-canvas {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .thumb-play-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.4);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      transition: all 0.25s;
+    }
+
+    .card-thumbnail:hover .thumb-play-overlay {
+      opacity: 1;
+    }
+
+    .play-circle {
+      width: 54px;
+      height: 54px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #38bdf8 0%, #2dd4bf 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #030712;
+      font-size: 20px;
+      box-shadow: 0 0 25px rgba(56, 189, 248, 0.7);
+      transform: scale(0.9);
+      transition: all 0.25s;
+    }
+
+    .card-thumbnail:hover .play-circle {
+      transform: scale(1.08);
+    }
+
+    .status-badge {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 20px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      backdrop-filter: blur(8px);
+      z-index: 2;
+    }
+
+    .status-ready {
+      background: rgba(16, 185, 129, 0.25);
+      color: #34d399;
+      border: 1px solid rgba(16, 185, 129, 0.4);
+      box-shadow: 0 0 10px rgba(16, 185, 129, 0.3);
+    }
+
+    .card-number {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: rgba(0, 0, 0, 0.65);
+      color: #38bdf8;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      font-family: var(--font-mono);
+      z-index: 2;
+    }
+
+    .fav-btn {
+      position: absolute;
+      top: 12px;
+      right: 140px;
+      background: rgba(0, 0, 0, 0.6);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      color: #64748b;
+      width: 28px;
+      height: 28px;
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-size: 14px;
+      transition: all 0.2s;
+      z-index: 2;
+    }
+
+    .fav-btn:hover, .fav-btn.active {
+      color: #fbbf24;
+      border-color: #fbbf24;
+      background: rgba(251, 191, 36, 0.2);
+    }
+
+    .card-body {
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+    }
+
+    .card-title {
+      font-size: 17px;
+      font-weight: 700;
+      margin-bottom: 8px;
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .card-desc {
+      font-size: 13px;
+      color: var(--text-muted);
+      line-height: 1.5;
+      margin-bottom: 14px;
+      flex: 1;
+    }
+
+    .formula-tag {
+      background: rgba(0, 0, 0, 0.4);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 8px;
+      padding: 7px 12px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: #7dd3fc;
+      margin-bottom: 14px;
+      overflow-x: auto;
+      white-space: nowrap;
+    }
+
+    .card-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 16px;
+    }
+
+    .tag {
+      font-size: 10px;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 5px;
+      background: rgba(56, 189, 248, 0.08);
+      color: #38bdf8;
+      border: 1px solid rgba(56, 189, 248, 0.18);
+    }
+
+    .card-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-top: 14px;
+      border-top: 1px solid rgba(255, 255, 255, 0.06);
+      gap: 8px;
+    }
+
+    .ref-link {
+      font-size: 11px;
+      color: #64748b;
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      transition: color 0.2s;
+    }
+
+    .ref-link:hover {
+      color: #38bdf8;
+    }
+
+    .card-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .action-btn {
+      background: rgba(255, 255, 255, 0.08);
+      color: #ffffff;
+      text-decoration: none;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      transition: all 0.2s;
+      cursor: pointer;
+    }
+
+    .action-btn:hover {
+      background: var(--accent-cyan);
+      color: #030712;
+      border-color: var(--accent-cyan);
+      box-shadow: 0 0 12px rgba(56, 189, 248, 0.4);
+    }
+
+    .action-btn.active-play {
+      background: linear-gradient(135deg, #059669 0%, #10b981 100%);
+      color: #ffffff;
+      border: none;
+      box-shadow: 0 0 14px rgba(16, 185, 129, 0.4);
+    }
+    .action-btn.active-play:hover {
+      box-shadow: 0 0 20px rgba(16, 185, 129, 0.7);
+    }
+
+    /* List View Overrides */
+    .projects-grid.list-mode .project-card {
+      flex-direction: row;
+      align-items: center;
+    }
+    .projects-grid.list-mode .card-thumbnail {
+      width: 220px;
+      height: 120px;
+      flex-shrink: 0;
+    }
+    .projects-grid.list-mode .card-body {
+      padding: 14px 20px;
+    }
+    .projects-grid.list-mode .card-desc {
+      margin-bottom: 6px;
+    }
+    .projects-grid.list-mode .formula-tag {
+      margin-bottom: 6px;
+      padding: 4px 8px;
+    }
+
+    /* ─── Immersive Live Studio Modal / Workspace ─── */
+    .studio-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 1000;
+      background: rgba(3, 7, 18, 0.85);
+      backdrop-filter: blur(25px);
+      -webkit-backdrop-filter: blur(25px);
+      display: none;
+      flex-direction: column;
+      animation: modalFadeIn 0.25s ease-out;
+    }
+
+    .studio-modal.open {
+      display: flex;
+    }
+
+    @keyframes modalFadeIn {
+      from { opacity: 0; transform: scale(0.98); }
+      to { opacity: 1; transform: scale(1.0); }
+    }
+
+    .modal-header {
+      height: 56px;
+      padding: 0 24px;
+      background: rgba(12, 18, 32, 0.95);
+      border-bottom: 1px solid rgba(56, 189, 248, 0.2);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-shrink: 0;
+    }
+
+    .modal-title-group {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .modal-title-group h2 {
+      font-size: 16px;
+      font-weight: 700;
+      color: #ffffff;
+    }
+
+    .modal-header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .close-btn {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      color: #94a3b8;
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-size: 16px;
+      transition: all 0.2s;
+    }
+
+    .close-btn:hover {
+      background: rgba(239, 68, 68, 0.2);
+      border-color: #ef4444;
+      color: #f87171;
+    }
+
+    .modal-content {
+      flex: 1;
+      display: flex;
+      overflow: hidden;
+    }
+
+    /* Left: Live Canvas Viewport */
+    .viewport-panel {
+      flex: 1.1;
+      position: relative;
+      background: #020408;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .viewport-canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      cursor: crosshair;
+    }
+
+    /* Viewport Floating HUD */
+    .viewport-hud {
+      position: absolute;
+      top: 16px;
+      left: 16px;
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      background: rgba(10, 15, 29, 0.75);
+      backdrop-filter: blur(12px);
+      padding: 6px 12px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: #94a3b8;
+      pointer-events: auto;
+    }
+
+    .hud-fps {
+      color: var(--accent-teal);
+      font-weight: 700;
+    }
+
+    .viewport-bottom-controls {
+      position: absolute;
+      bottom: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(10, 15, 29, 0.85);
+      backdrop-filter: blur(16px);
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      padding: 8px 16px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.6);
+    }
+
+    .hud-btn {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      color: #ffffff;
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.2s;
+    }
+
+    .hud-btn:hover {
+      background: var(--accent-cyan);
+      color: #030712;
+      border-color: var(--accent-cyan);
+    }
+
+    .hud-slider-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 11px;
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+    }
+
+    .hud-slider-group input[type=range] {
+      width: 80px;
+      accent-color: var(--accent-cyan);
+    }
+
+    /* Right: In-App Code Editor */
+    .editor-panel {
+      flex: 1;
+      background: #090d16;
+      border-left: 1px solid rgba(56, 189, 248, 0.2);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .editor-toolbar {
+      height: 42px;
+      background: rgba(15, 23, 42, 0.9);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      padding: 0 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .editor-status {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--accent-teal);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .editor-status.error {
+      color: var(--accent-rose);
+    }
+
+    .compile-btn {
+      background: linear-gradient(135deg, #059669 0%, #10b981 100%);
+      color: #fff;
+      border: none;
+      padding: 6px 14px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      box-shadow: 0 0 12px rgba(16, 185, 129, 0.4);
+      transition: all 0.2s;
+    }
+
+    .compile-btn:hover {
+      box-shadow: 0 0 18px rgba(16, 185, 129, 0.7);
+    }
+
+    .editor-textarea-wrap {
+      flex: 1;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .editor-textarea {
+      width: 100%;
+      height: 100%;
+      background: #070a12;
+      color: #e2e8f0;
+      font-family: var(--font-mono);
+      font-size: 13px;
+      line-height: 1.6;
+      padding: 16px 20px;
+      border: none;
+      resize: none;
+      outline: none;
+      white-space: pre;
+      tab-size: 2;
+    }
+
+    .editor-error-console {
+      max-height: 90px;
+      background: rgba(220, 38, 38, 0.15);
+      border-top: 1px solid rgba(239, 68, 68, 0.4);
+      padding: 8px 16px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: #fca5a5;
+      overflow-y: auto;
+      display: none;
+    }
+
+    /* Drag and drop overlay */
+    .drop-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(3, 7, 18, 0.9);
+      border: 3px dashed var(--accent-cyan);
+      z-index: 2000;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      pointer-events: none;
+    }
+
+    .drop-overlay.active {
+      display: flex;
+    }
+
+    .drop-overlay h2 {
+      font-size: 28px;
+      color: var(--accent-cyan);
+    }
+
+    .drop-overlay p {
+      color: var(--text-muted);
+      font-size: 14px;
+    }
+
+    /* Hidden file inputs */
+    #file-import-input {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+
+    <!-- Studio Header -->
+    <header class="studio-header">
+      <div class="header-title-wrap">
+        <h1>
+          🌌 Shader Art Studio
+          <span class="header-badge">DevVault Integrated</span>
+        </h1>
+        <p>A unified GLSL & WebGL studio workspace. Browse, edit, live-preview, and organize your collection of shaders, mathematical blueprints, and visual algorithms.</p>
+      </div>
+
+      <div class="featured-banner">
+        <div class="banner-text">
+          <h4>🚀 Interactive Prototype #5</h4>
+          <h3>Bioluminescent Ocean Waves</h3>
+        </div>
+        <a href="ocean-bioluminescence.html" class="launch-btn">▶ Launch Dedicated Sim</a>
+      </div>
+    </header>
+
+    <!-- DevVault Toolbar -->
+    <div class="studio-toolbar">
+      <div class="toolbar-left">
+        <div class="search-box">
+          <span class="search-icon">🔍</span>
+          <input type="text" id="searchInput" class="search-input" placeholder="Search shaders, algorithms, formulas...">
+          <span class="search-shortcut">Ctrl+F</span>
+        </div>
+
+        <div class="filter-pills" id="categoryPills">
+          <button class="pill-btn active" data-cat="all">All Shaders</button>
+          <button class="pill-btn" data-cat="fluids">Fluids & Ocean</button>
+          <button class="pill-btn" data-cat="raymarching">Raymarching & 3D</button>
+          <button class="pill-btn" data-cat="glitch">Glitch & Retro</button>
+          <button class="pill-btn" data-cat="fractals">Fractals & Math</button>
+          <button class="pill-btn" data-cat="audio">Audio Reactive</button>
+          <button class="pill-btn" data-cat="ambient">Ambient & Space</button>
+        </div>
+      </div>
+
+      <div class="toolbar-right">
+        <button class="tool-btn" id="favToggleBtn">⭐ Favorites</button>
+        <button class="tool-btn" id="importBtn">📥 Import JSON</button>
+        <button class="tool-btn" id="exportBtn">📦 Export Library</button>
+        <button class="tool-btn primary" id="newShaderBtn">➕ New Shader</button>
+
+        <div class="view-toggle">
+          <button class="view-btn active" id="viewGridBtn" title="Grid View (Ctrl+1)">⊞</button>
+          <button class="view-btn" id="viewListBtn" title="List View (Ctrl+2)">☰</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Stats & Filters Info -->
+    <div class="stats-bar">
+      <div class="stats-count">
+        Showing <strong id="itemCount">0</strong> shaders in library
+      </div>
+      <div style="font-family:var(--font-mono)">
+        💡 Tip: Drag & drop any <code>.frag</code>, <code>.glsl</code>, or <code>.json</code> file into the window to ingest.
+      </div>
+    </div>
+
+    <!-- Dynamic Card Grid -->
+    <div class="projects-grid" id="projectsGrid"></div>
+  </div>
+
+  <!-- ─── Interactive Live Shader & Editor Modal ─── -->
+  <div class="studio-modal" id="studioModal">
+    <div class="modal-header">
+      <div class="modal-title-group">
+        <span class="header-badge" id="modalShaderBadge">#05</span>
+        <h2 id="modalShaderTitle">Bioluminescent Ocean Waves</h2>
+      </div>
+
+      <div class="modal-header-actions">
+        <button class="hud-btn" id="saveShaderBtn">💾 Save to Library</button>
+        <button class="hud-btn" id="copyCodeBtn">📋 Copy GLSL</button>
+        <button class="close-btn" id="closeModalBtn" title="Close (Esc)">✕</button>
+      </div>
+    </div>
+
+    <div class="modal-content">
+      <!-- Left: Interactive WebGL Canvas Viewport -->
+      <div class="viewport-panel">
+        <canvas id="studioCanvas" class="viewport-canvas"></canvas>
+
+        <div class="viewport-hud">
+          <span>FPS: <span class="hud-fps" id="hudFps">60</span></span>
+          <span>•</span>
+          <span id="hudResolution">1280x720</span>
+        </div>
+
+        <div class="viewport-bottom-controls">
+          <button class="hud-btn" id="playPauseBtn">⏸ Pause</button>
+          <button class="hud-btn" id="resetTimeBtn">↺ Reset</button>
+          <button class="hud-btn" id="screenshotBtn">📸 Screenshot</button>
+
+          <div class="hud-slider-group">
+            <span>Speed:</span>
+            <input type="range" id="speedSlider" min="0.1" max="3.0" step="0.1" value="1.0">
+            <span id="speedVal">1.0x</span>
+          </div>
+
+          <div class="hud-slider-group">
+            <span>Glow:</span>
+            <input type="range" id="intensitySlider" min="0.2" max="3.0" step="0.1" value="1.0">
+            <span id="intensityVal">1.0</span>
+          </div>
+
+          <button class="hud-btn" id="fullscreenBtn">⛶ Fullscreen</button>
+        </div>
+      </div>
+
+      <!-- Right: In-App Code Editor -->
+      <div class="editor-panel">
+        <div class="editor-toolbar">
+          <div class="editor-status" id="editorStatus">
+            <span>●</span>
+            <span id="statusMsg">Compiled & Running</span>
+          </div>
+          <button class="compile-btn" id="compileBtn">⚡ Compile & Run (Ctrl+Enter)</button>
+        </div>
+
+        <div class="editor-textarea-wrap">
+          <textarea id="glslCodeInput" class="editor-textarea" spellcheck="false"></textarea>
+        </div>
+
+        <div class="editor-error-console" id="errorConsole"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Drag-and-Drop Ingestion Overlay -->
+  <div class="drop-overlay" id="dropOverlay">
+    <h2>📥 Drop Shader to Ingest</h2>
+    <p>Drop your .frag, .glsl, or .json file to automatically add it to your Shader Art Studio library.</p>
+  </div>
+
+  <!-- Hidden File Input for JSON import -->
+  <input type="file" id="file-import-input" accept=".json,.glsl,.frag">
+
+  <!-- Core Scripts -->
+  <script src="shaders-data.js"></script>
+  <script src="shader-runner.js"></script>
+  <script>
+    // ── Application State ──────────────────────────────────────────────────
+    let library = [];
+    let activeShader = null;
+    let activeEngine = null;
+    let activeCategory = 'all';
+    let searchQuery = '';
+    let favoritesOnly = false;
+    let isListMode = false;
+
+    const STORAGE_KEY = 'shader_art_studio_library_v8';
+
+    // ── Storage Management ─────────────────────────────────────────────────
+    function initLibrary() {
+      const stored = localStorage.getItem(STORAGE_KEY);
+      if (stored) {
+        try {
+          library = JSON.parse(stored);
+        } catch (e) {
+          console.error('Failed to parse stored library, using defaults', e);
+          library = [...DEFAULT_SHADERS];
+        }
+      } else {
+        library = [...DEFAULT_SHADERS];
+        saveLibrary();
+      }
+    }
+
+    function saveLibrary() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(library));
+      renderCatalog();
+    }
+
+    // ── Render Catalog ─────────────────────────────────────────────────────
+    function renderCatalog() {
+      const grid = document.getElementById('projectsGrid');
+      grid.innerHTML = '';
+
+      let filtered = library.filter(item => {
+        if (activeCategory !== 'all' && item.category !== activeCategory) return false;
+        if (favoritesOnly && !item.favorite) return false;
+        if (searchQuery) {
+          const q = searchQuery.toLowerCase();
+          const matchName = item.name.toLowerCase().includes(q);
+          const matchDesc = (item.desc || '').toLowerCase().includes(q);
+          const matchFormula = (item.formula || '').toLowerCase().includes(q);
+          const matchTag = (item.tags || []).some(t => t.toLowerCase().includes(q));
+          if (!matchName && !matchDesc && !matchFormula && !matchTag) return false;
+        }
+        return true;
+      });
+
+      document.getElementById('itemCount').textContent = filtered.length;
+
+      if (filtered.length === 0) {
+        grid.innerHTML = `
+          <div style="grid-column: 1/-1; text-align: center; padding: 60px 20px; color: var(--text-sub);">
+            <h3>No shaders matched your filter</h3>
+            <p style="margin-top: 8px; font-size: 13px;">Try clearing your search query or selecting a different category.</p>
+          </div>
+        `;
+        return;
+      }
+
+      filtered.forEach((item, index) => {
+        const card = document.createElement('div');
+        card.className = `project-card ${item.featured ? 'featured' : ''}`;
+        
+        card.innerHTML = `
+          <div class="card-thumbnail" onclick="openStudioModal('${item.id}')">
+            <canvas class="thumb-canvas" data-shader-id="${item.id}"></canvas>
+            <div class="card-number">#${item.number || (index + 1)}</div>
+            <div class="status-badge ${item.status === 'ready' ? 'status-ready' : 'status-planned'}">
+              ${item.status === 'ready' ? '🚀 Live Ready' : '📐 Blueprint'}
+            </div>
+            <button class="fav-btn ${item.favorite ? 'active' : ''}" onclick="event.stopPropagation(); toggleFavorite('${item.id}')" title="Star Favorite">
+              ★
+            </button>
+            <div class="thumb-play-overlay">
+              <div class="play-circle">▶</div>
+            </div>
+          </div>
+
+          <div class="card-body">
+            <h2 class="card-title">
+              <span>${item.name}</span>
+            </h2>
+            <p class="card-desc">${item.desc}</p>
+            ${item.formula ? `<div class="formula-tag">${item.formula}</div>` : ''}
+            <div class="card-tags">
+              ${(item.tags || []).map(t => `<span class="tag">${t}</span>`).join('')}
+            </div>
+            <div class="card-footer">
+              ${item.referenceUrl ? 
+                `<a href="${item.referenceUrl}" target="_blank" class="ref-link">📖 ${item.reference} ↗</a>` : 
+                `<span></span>`}
+              <div class="card-actions">
+                ${item.externalFile ? 
+                  `<a href="${item.externalFile}" class="action-btn" target="_blank">Dedicated</a>` : ''}
+                <button class="action-btn active-play" onclick="openStudioModal('${item.id}')">▶ Play Shader</button>
+              </div>
+            </div>
+          </div>
+        `;
+
+        grid.appendChild(card);
+      });
+
+      // Lazy thumbnail queue via IntersectionObserver
+      setupThumbnailObserver();
+    }
+
+    // ── Ultra-Fast Single Offscreen WebGL Renderer ─────────────────────────
+    let sharedOffscreen = null;
+    let observer = null;
+
+    function getSharedEngine() {
+      if (!sharedOffscreen) {
+        const off = document.createElement('canvas');
+        off.width = 320;
+        off.height = 180;
+        off.style.position = 'fixed';
+        off.style.left = '-9999px';
+        off.style.top = '-9999px';
+        off.style.pointerEvents = 'none';
+        off.style.visibility = 'hidden';
+        document.body.appendChild(off);
+        sharedOffscreen = new ShaderEngine(off, { pixelRatio: 1, autoStart: false });
+      }
+      return sharedOffscreen;
+    }
+
+    function renderThumbnailForCard(item, canvas2d) {
+      if (!canvas2d || canvas2d.dataset.rendered === 'true') return;
+      try {
+        const engine = getSharedEngine();
+        const res = engine.compile(item.code);
+        if (res && res.success) {
+          engine.renderFrame(1.5);
+          canvas2d.width = 320;
+          canvas2d.height = 180;
+          const ctx = canvas2d.getContext('2d');
+          if (ctx) {
+            ctx.drawImage(engine.canvas, 0, 0);
+            canvas2d.dataset.rendered = 'true';
+          }
+        }
+      } catch (e) {
+        // Fallback gracefully
+      }
+    }
+
+    function setupThumbnailObserver() {
+      if (observer) observer.disconnect();
+      observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            const canvas = entry.target;
+            const id = canvas.dataset.shaderId;
+            const item = library.find(x => x.id === id);
+            if (item) renderThumbnailForCard(item, canvas);
+            observer.unobserve(canvas);
+          }
+        });
+      }, { rootMargin: '400px' });
+
+      document.querySelectorAll('.thumb-canvas').forEach(c => {
+        if (c.dataset.rendered !== 'true') observer.observe(c);
+      });
+    }
+
+    // ── Open Interactive Live Studio Modal ─────────────────────────────────
+    function openStudioModal(id) {
+      const item = library.find(x => x.id === id);
+      if (!item) return;
+
+      activeShader = item;
+
+      document.getElementById('modalShaderTitle').textContent = item.name;
+      document.getElementById('modalShaderBadge').textContent = `#${item.number || 'LIVE'}`;
+      document.getElementById('glslCodeInput').value = item.code;
+
+      const modal = document.getElementById('studioModal');
+      modal.classList.add('open');
+
+      // Initialize / Compile active Engine
+      const canvas = document.getElementById('studioCanvas');
+      if (activeEngine) activeEngine.destroy();
+
+      activeEngine = new ShaderEngine(canvas, {
+        pixelRatio: Math.min(window.devicePixelRatio || 1, 2),
+        autoStart: true,
+        onFpsUpdate: (fps) => {
+          document.getElementById('hudFps').textContent = fps;
+        },
+        onError: (err) => {
+          const status = document.getElementById('editorStatus');
+          status.className = 'editor-status error';
+          document.getElementById('statusMsg').textContent = `Compile Error (line ${err.line || '?'})`;
+          const errBox = document.getElementById('errorConsole');
+          errBox.textContent = err.message;
+          errBox.style.display = 'block';
+        },
+        onCompileSuccess: () => {
+          const status = document.getElementById('editorStatus');
+          status.className = 'editor-status';
+          document.getElementById('statusMsg').textContent = 'Compiled & Running';
+          document.getElementById('errorConsole').style.display = 'none';
+        }
+      });
+
+      activeEngine.compile(item.code);
+      const initialSpeed = parseFloat(document.getElementById('speedSlider').value) || 1.0;
+      const initialInt = parseFloat(document.getElementById('intensitySlider').value) || 1.0;
+      activeEngine.setSpeed(initialSpeed);
+      activeEngine.setIntensity(initialInt);
+      updateResolutionDisplay();
+    }
+
+    function closeStudioModal() {
+      const modal = document.getElementById('studioModal');
+      modal.classList.remove('open');
+      if (activeEngine) {
+        activeEngine.pause();
+        activeEngine.destroy();
+        activeEngine = null;
+      }
+      activeShader = null;
+    }
+
+    function updateResolutionDisplay() {
+      const canvas = document.getElementById('studioCanvas');
+      if (canvas) {
+        document.getElementById('hudResolution').textContent = `${canvas.width}x${canvas.height}`;
+      }
+    }
+
+    // ── Compile from Editor ────────────────────────────────────────────────
+    function compileCurrentCode() {
+      if (!activeEngine) return;
+      const code = document.getElementById('glslCodeInput').value;
+      activeEngine.compile(code);
+      const currentSpeed = parseFloat(document.getElementById('speedSlider').value) || 1.0;
+      const currentInt = parseFloat(document.getElementById('intensitySlider').value) || 1.0;
+      activeEngine.setSpeed(currentSpeed);
+      activeEngine.setIntensity(currentInt);
+    }
+
+    // ── Save Changes to Library ────────────────────────────────────────────
+    function saveCurrentShader() {
+      if (!activeShader) return;
+      const code = document.getElementById('glslCodeInput').value;
+      activeShader.code = code;
+      saveLibrary();
+      alert('💾 Shader updated and saved to local library!');
+    }
+
+    // ── Favorites ──────────────────────────────────────────────────────────
+    function toggleFavorite(id) {
+      const item = library.find(x => x.id === id);
+      if (item) {
+        item.favorite = !item.favorite;
+        saveLibrary();
+      }
+    }
+
+    // ── Ingest Drag-Drop Files ─────────────────────────────────────────────
+    function setupDragAndDrop() {
+      const overlay = document.getElementById('dropOverlay');
+
+      window.addEventListener('dragenter', (e) => {
+        e.preventDefault();
+        overlay.classList.add('active');
+      });
+
+      window.addEventListener('dragover', (e) => {
+        e.preventDefault();
+      });
+
+      window.addEventListener('dragleave', (e) => {
+        if (e.relatedTarget === null) {
+          overlay.classList.remove('active');
+        }
+      });
+
+      window.addEventListener('drop', (e) => {
+        e.preventDefault();
+        overlay.classList.remove('active');
+        if (e.dataTransfer.files.length > 0) {
+          handleDroppedFiles(e.dataTransfer.files);
+        }
+      });
+    }
+
+    function handleDroppedFiles(files) {
+      Array.from(files).forEach(file => {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          const content = e.target.result;
+          if (file.name.endsWith('.json')) {
+            try {
+              const data = JSON.parse(content);
+              const items = Array.isArray(data) ? data : (data.items || []);
+              if (items.length) {
+                library = [...items, ...library];
+                saveLibrary();
+                alert(`✅ Imported ${items.length} shaders from ${file.name}`);
+              }
+            } catch (err) {
+              alert('Failed to parse JSON file');
+            }
+          } else {
+            // New shader from .frag or .glsl
+            const name = file.name.replace(/\.[^/.]+$/, "").replace(/[-_]/g, " ");
+            const newShader = {
+              id: 'shader_' + Date.now(),
+              name: '✨ ' + name,
+              category: 'ambient',
+              folder: 'Imported',
+              status: 'ready',
+              desc: `Imported from ${file.name}`,
+              formula: '',
+              tags: ['imported', 'glsl'],
+              code: content,
+              favorite: false,
+              created: Date.now()
+            };
+            library.unshift(newShader);
+            saveLibrary();
+            openStudioModal(newShader.id);
+          }
+        };
+        reader.readAsText(file);
+      });
+    }
+
+    // ── Export / Import Library ────────────────────────────────────────────
+    function exportLibrary() {
+      const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(library, null, 2));
+      const a = document.createElement('a');
+      a.setAttribute("href", dataStr);
+      a.setAttribute("download", `shader-art-studio-library-${Date.now()}.json`);
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+    }
+
+    function triggerImport() {
+      document.getElementById('file-import-input').click();
+    }
+
+    // ── Setup UI Event Listeners ───────────────────────────────────────────
+    document.addEventListener('DOMContentLoaded', () => {
+      initLibrary();
+      setupDragAndDrop();
+
+      // Search
+      const searchInput = document.getElementById('searchInput');
+      searchInput.addEventListener('input', (e) => {
+        searchQuery = e.target.value;
+        renderCatalog();
+      });
+
+      // Category Pills
+      document.querySelectorAll('#categoryPills .pill-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('#categoryPills .pill-btn').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          activeCategory = btn.dataset.cat;
+          renderCatalog();
+        });
+      });
+
+      // Favorites Toggle
+      const favBtn = document.getElementById('favToggleBtn');
+      favBtn.addEventListener('click', () => {
+        favoritesOnly = !favoritesOnly;
+        favBtn.style.color = favoritesOnly ? '#fbbf24' : 'inherit';
+        favBtn.style.borderColor = favoritesOnly ? '#fbbf24' : 'rgba(255,255,255,0.12)';
+        renderCatalog();
+      });
+
+      // View Mode Toggle
+      const viewGridBtn = document.getElementById('viewGridBtn');
+      const viewListBtn = document.getElementById('viewListBtn');
+      const grid = document.getElementById('projectsGrid');
+
+      viewGridBtn.addEventListener('click', () => {
+        viewGridBtn.classList.add('active');
+        viewListBtn.classList.remove('active');
+        grid.classList.remove('list-mode');
+      });
+
+      viewListBtn.addEventListener('click', () => {
+        viewListBtn.classList.add('active');
+        viewGridBtn.classList.remove('active');
+        grid.classList.add('list-mode');
+      });
+
+      // Import / Export
+      document.getElementById('exportBtn').addEventListener('click', exportLibrary);
+      document.getElementById('importBtn').addEventListener('click', triggerImport);
+      document.getElementById('file-import-input').addEventListener('change', (e) => {
+        if (e.target.files.length) handleDroppedFiles(e.target.files);
+      });
+
+      // New Shader
+      document.getElementById('newShaderBtn').addEventListener('click', () => {
+        const id = 'shader_' + Date.now();
+        const custom = {
+          id: id,
+          number: 'NEW',
+          name: '✨ Custom New Shader',
+          category: 'ambient',
+          folder: 'Custom',
+          status: 'ready',
+          desc: 'User created GLSL fragment shader.',
+          formula: 'gl_FragColor = vec4(col, 1.0)',
+          tags: ['custom', 'glsl', 'procedural'],
+          favorite: false,
+          created: Date.now(),
+          code: `precision highp float;\nuniform float u_time;\nuniform vec2 u_resolution;\n\nvoid main() {\n  vec2 uv = (gl_FragCoord.xy / u_resolution - 0.5) * 2.0;\n  uv.x *= u_resolution.x / u_resolution.y;\n  float d = length(uv);\n  vec3 col = 0.5 + 0.5 * cos(u_time + uv.xyx + vec3(0.0, 2.0, 4.0));\n  col *= 1.0 - smoothstep(0.4, 0.5, d);\n  gl_FragColor = vec4(col, 1.0);\n}`
+        };
+        library.unshift(custom);
+        saveLibrary();
+        openStudioModal(id);
+      });
+
+      // Modal Buttons
+      document.getElementById('closeModalBtn').addEventListener('click', closeStudioModal);
+      document.getElementById('compileBtn').addEventListener('click', compileCurrentCode);
+      document.getElementById('saveShaderBtn').addEventListener('click', saveCurrentShader);
+
+      document.getElementById('copyCodeBtn').addEventListener('click', () => {
+        const code = document.getElementById('glslCodeInput').value;
+        navigator.clipboard.writeText(code).then(() => {
+          alert('📋 GLSL code copied to clipboard!');
+        });
+      });
+
+      // Viewport Controls
+      document.getElementById('playPauseBtn').addEventListener('click', () => {
+        if (!activeEngine) return;
+        const running = activeEngine.togglePlay();
+        document.getElementById('playPauseBtn').textContent = running ? '⏸ Pause' : '▶ Play';
+      });
+
+      document.getElementById('resetTimeBtn').addEventListener('click', () => {
+        if (activeEngine) activeEngine.resetTime();
+      });
+
+      document.getElementById('screenshotBtn').addEventListener('click', () => {
+        if (activeEngine) activeEngine.captureScreenshot(`${activeShader?.id || 'shader'}.png`);
+      });
+
+      document.getElementById('fullscreenBtn').addEventListener('click', () => {
+        const canvas = document.getElementById('studioCanvas');
+        if (canvas.requestFullscreen) canvas.requestFullscreen();
+      });
+
+      document.getElementById('speedSlider').addEventListener('input', (e) => {
+        const v = parseFloat(e.target.value);
+        document.getElementById('speedVal').textContent = v.toFixed(1) + 'x';
+        if (activeEngine) activeEngine.setSpeed(v);
+      });
+
+      document.getElementById('intensitySlider').addEventListener('input', (e) => {
+        const v = parseFloat(e.target.value);
+        document.getElementById('intensityVal').textContent = v.toFixed(1);
+        if (activeEngine) activeEngine.setIntensity(v);
+      });
+
+      // Keyboard Shortcuts
+      window.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          closeStudioModal();
+        }
+        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'f') {
+          e.preventDefault();
+          searchInput.focus();
+        }
+        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === '1') {
+          e.preventDefault();
+          viewGridBtn.click();
+        }
+        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === '2') {
+          e.preventDefault();
+          viewListBtn.click();
+        }
+        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'i') {
+          e.preventDefault();
+          triggerImport();
+        }
+        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'e') {
+          e.preventDefault();
+          exportLibrary();
+        }
+        if ((e.ctrlKey || e.metaKey) && e.key === 'Enter' && activeEngine) {
+          e.preventDefault();
+          compileCurrentCode();
+        }
+      });
+    });
+  </script>
+</body>
+</html>
